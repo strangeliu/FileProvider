@@ -28,7 +28,7 @@ open class LocalFileProvider: NSObject, FileProvider, FileProviderMonitor, FileP
     open private(set) var opFileManager = FileManager()
     fileprivate var fileProviderManagerDelegate: LocalFileProviderManagerDelegate? = nil
     
-    #if os(macOS) || os(iOS) || os(tvOS)
+    #if os(macOS) || os(iOS) || os(tvOS) || os(xrOS)
     open var undoManager: UndoManager? = nil
 
     /**

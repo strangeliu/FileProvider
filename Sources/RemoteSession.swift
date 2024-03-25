@@ -31,10 +31,62 @@ extension FileProviderHTTPError {
     }
 }
 
-internal var completionHandlersForTasks = [String: [Int: SimpleCompletionHandler]]()
-internal var downloadCompletionHandlersForTasks = [String: [Int: (URL) -> Void]]()
-internal var dataCompletionHandlersForTasks = [String: [Int: (Data) -> Void]]()
-internal var responseCompletionHandlersForTasks = [String: [Int: (URLResponse) -> Void]]()
+internal let __queue = DispatchQueue(label: "filesProvider.sessison.callback")
+
+internal var __completionHandlersForTasks = [String: [Int: SimpleCompletionHandler]]()
+internal var __downloadCompletionHandlersForTasks = [String: [Int: (URL) -> Void]]()
+internal var __dataCompletionHandlersForTasks = [String: [Int: (Data) -> Void]]()
+internal var __responseCompletionHandlersForTasks = [String: [Int: (URLResponse) -> Void]]()
+
+internal var completionHandlersForTasks: [String: [Int: SimpleCompletionHandler]] {
+    get {
+        __queue.sync {
+            __completionHandlersForTasks
+        }
+    }
+    set {
+        __queue.sync {
+            __completionHandlersForTasks = newValue
+        }
+    }
+}
+internal var downloadCompletionHandlersForTasks: [String: [Int: (URL) -> Void]] {
+    get {
+        __queue.sync {
+            __downloadCompletionHandlersForTasks
+        }
+    }
+    set {
+        __queue.sync {
+            __downloadCompletionHandlersForTasks = newValue
+        }
+    }
+}
+internal var dataCompletionHandlersForTasks: [String: [Int: (Data) -> Void]] {
+    get {
+        __queue.sync {
+            __dataCompletionHandlersForTasks
+        }
+    }
+    set {
+        __queue.sync {
+            __dataCompletionHandlersForTasks = newValue
+        }
+    }
+}
+internal var responseCompletionHandlersForTasks: [String: [Int: (URLResponse) -> Void]] {
+    get {
+        __queue.sync {
+            __responseCompletionHandlersForTasks
+        }
+    }
+    set {
+        __queue.sync {
+            __responseCompletionHandlersForTasks = newValue
+        }
+    }
+}
+
 
 internal func initEmptySessionHandler(_ uuid: String) {
     completionHandlersForTasks[uuid] = [:]

@@ -57,6 +57,9 @@ extension LocalFileProvider: ExtendedFileProvider {
     
     @discardableResult
     open func thumbnailOfFile(path: String, dimension: CGSize? = nil, completionHandler: @escaping ((_ image: ImageClass?, _ error: Error?) -> Void)) -> Progress? {
+#if os(xrOS)
+        return nil
+#else
         let dimension = dimension ?? CGSize(width: 64, height: 64)
         (dispatch_queue).async {
             var thumbnailImage: ImageClass? = nil
@@ -84,6 +87,7 @@ extension LocalFileProvider: ExtendedFileProvider {
             completionHandler(thumbnailImage, nil)
         }
         return nil
+#endif
     }
     
     @discardableResult
@@ -211,6 +215,7 @@ public struct LocalFileInformationGenerator {
     }
     
     /// Thumbnail generator closure for video files.
+    #if !os(xrOS)
     static public var videoThumbnail: (_ fileURL: URL, _ dimension: CGSize?) -> ImageClass? = { fileURL, dimension in
         let asset = AVAsset(url: fileURL)
         let assetImgGenerate = AVAssetImageGenerator(asset: asset)
@@ -226,6 +231,7 @@ public struct LocalFileInformationGenerator {
         }
         return nil
     }
+    #endif
     
     /// Thumbnail generator closure for portable document files files.
     static public var pdfThumbnail: (_ fileURL: URL, _ dimension: CGSize?) -> ImageClass? = { fileURL, dimension in
@@ -379,6 +385,9 @@ public struct LocalFileInformationGenerator {
     
     /// Properties generator closure for video files.
     static public var videoProperties: ((_ fileURL: URL) -> (prop: [String: Any], keys: [String]))? = { fileURL in
+#if os(xrOS)
+        return ([:], [])
+#else
         var dic = [String: Any]()
         var keys = [String]()
         
@@ -420,6 +429,7 @@ public struct LocalFileInformationGenerator {
         }
         add(key: "Audio Bitrate", value: "\(Int(ceil(bitrate / 1000))) kbps")
         return (dic, keys)
+#endif
     }
     
     /// Properties generator closure for protable documents files.
