@@ -38,26 +38,30 @@ open class HTTPFileProvider: FileProviderBasicRemote, FileProviderOperations, Fi
     internal fileprivate(set) var sessionDelegate: SessionDelegate?
     public var session: URLSession {
         get {
-            if _session == nil {
-                self.sessionDelegate = SessionDelegate(fileProvider: self)
-                let config = URLSessionConfiguration.default
-                config.urlCache = cache
-                config.requestCachePolicy = .returnCacheDataElseLoad
-                _session = URLSession(configuration: config, delegate: sessionDelegate as URLSessionDelegate?, delegateQueue: self.operation_queue)
-                _session.sessionDescription = UUID().uuidString
-                initEmptySessionHandler(_session.sessionDescription!)
+            __queue.sync {
+                if _session == nil {
+                    self.sessionDelegate = SessionDelegate(fileProvider: self)
+                    let config = URLSessionConfiguration.default
+                    config.urlCache = cache
+                    config.requestCachePolicy = .returnCacheDataElseLoad
+                    _session = URLSession(configuration: config, delegate: sessionDelegate as URLSessionDelegate?, delegateQueue: self.operation_queue)
+                    _session.sessionDescription = UUID().uuidString
+                    initEmptySessionHandler(_session.sessionDescription!)
+                }
+                return _session
             }
-            return _session
         }
         
         set {
-            assert(newValue.delegate is SessionDelegate, "session instances should have a SessionDelegate instance as delegate.")
-            _session = newValue
-            if _session.sessionDescription?.isEmpty ?? true {
-                _session.sessionDescription = UUID().uuidString
+            __queue.sync {
+                assert(newValue.delegate is SessionDelegate, "session instances should have a SessionDelegate instance as delegate.")
+                _session = newValue
+                if _session.sessionDescription?.isEmpty ?? true {
+                    _session.sessionDescription = UUID().uuidString
+                }
+                self.sessionDelegate = newValue.delegate as? SessionDelegate
+                initEmptySessionHandler(_session.sessionDescription!)
             }
-            self.sessionDelegate = newValue.delegate as? SessionDelegate
-            initEmptySessionHandler(_session.sessionDescription!)
         }
     }
     

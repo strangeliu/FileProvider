@@ -87,12 +87,12 @@ internal var responseCompletionHandlersForTasks: [String: [Int: (URLResponse) ->
     }
 }
 
-
+// call in __queue
 internal func initEmptySessionHandler(_ uuid: String) {
-    completionHandlersForTasks[uuid] = [:]
-    downloadCompletionHandlersForTasks[uuid] = [:]
-    dataCompletionHandlersForTasks[uuid] = [:]
-    responseCompletionHandlersForTasks[uuid] = [:]
+    __completionHandlersForTasks[uuid] = [:]
+    __downloadCompletionHandlersForTasks[uuid] = [:]
+    __dataCompletionHandlersForTasks[uuid] = [:]
+    __responseCompletionHandlersForTasks[uuid] = [:]
 }
 
 internal func removeSessionHandler(for uuid: String) {
@@ -200,7 +200,6 @@ final public class SessionDelegate: NSObject, URLSessionDataDelegate, URLSession
     // codebeat:disable[ARITY]
     public func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         self.removeObservers(for: task)
-        
         _ = dataCompletionHandlersForTasks[session.sessionDescription!]?.removeValue(forKey: task.taskIdentifier)
         if !(error == nil && task is URLSessionDownloadTask) {
             let completionHandler = completionHandlersForTasks[session.sessionDescription!]?[task.taskIdentifier] ?? nil
