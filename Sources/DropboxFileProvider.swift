@@ -267,7 +267,7 @@ public final class DropboxFileProvider: HTTPFileProvider, FileProviderSharing, @
     public override func serverError(with code: FileProviderHTTPErrorCode, path: String?, data: Data?) -> FileProviderHTTPError {
         let errorDesc: String?
         if let response = data?.deserializeJSON() {
-            errorDesc = (response["user_message"] as? String) ?? ((response["error"] as? [String: Any])?["tag"] as? String)
+            errorDesc = (response["error_summary"] as? String) ?? (response["user_message"] as? String) ?? ((response["error"] as? [String: Any])?["tag"] as? String)
         } else {
             errorDesc = data.flatMap({ String(data: $0, encoding: .utf8) })
         }

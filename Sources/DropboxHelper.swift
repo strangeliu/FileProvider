@@ -13,6 +13,14 @@ public struct FileProviderDropboxError: FileProviderHTTPError {
     public let code: FileProviderHTTPErrorCode
     public let path: String
     public let serverDescription: String?
+    
+    public var errorDescription: String? {
+        if let serverDescription = serverDescription, !serverDescription.isEmpty {
+            return serverDescription
+        } else {
+            return "An error occurred while accessing \(path), code: \(code.rawValue), please try again later."
+        }
+    }
 }
 
 /// Containts path, url and attributes of a Dropbox file or resource.
