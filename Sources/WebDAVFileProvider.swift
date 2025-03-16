@@ -321,7 +321,7 @@ open class WebDAVFileProvider: HTTPFileProvider, FileProviderSharing {
         })
     }
     
-    open override func request(for operation: FileOperationType, overwrite: Bool = true, attributes: [URLResourceKey: Any] = [:]) -> URLRequest {
+    public func request(for operation: FileOperationType, overwrite: Bool = true, attributes: [URLResourceKey: Any] = [:], preferredAuthenticationType: URLRequest.AuthenticationType?) -> URLRequest {
         let method: String
         let url: URL
         let sourceURL = self.url(of: operation.source)
@@ -364,13 +364,17 @@ open class WebDAVFileProvider: HTTPFileProvider, FileProviderSharing {
         
         var request = URLRequest(url: url)
         request.httpMethod = method
-        request.setValue(authentication: credential, with: credentialType)
+        request.setValue(authentication: credential, with: preferredAuthenticationType ?? credentialType)
         request.setValue(overwrite ? "T" : "F", forHTTPHeaderField: "Overwrite")
         if let dest = operation.destination, !dest.hasPrefix("file://") {
             request.setValue(self.url(of:dest).absoluteString, forHTTPHeaderField: "Destination")
         }
         
         return request
+    }
+    
+    open override func request(for operation: FileOperationType, overwrite: Bool = true, attributes: [URLResourceKey: Any] = [:]) -> URLRequest {
+        request(for: operation, overwrite: overwrite, attributes: attributes, preferredAuthenticationType: nil)
     }
     
     open override func serverError(with code: FileProviderHTTPErrorCode, path: String?, data: Data?) -> FileProviderHTTPError {
@@ -648,4 +652,9 @@ public struct FileProviderWebDavError: FileProviderHTTPError {
     public let serverDescription: String?
     /// URL of resource caused error.
     public let url: URL
+    
+    public var errorDescription: String? {
+        let serverDescription = self.serverDescription ?? ""
+        return "\(code.description), (code \(code.rawValue))" + (serverDescription.isEmpty ? "" : ": \(serverDescription)")
+    }
 }
