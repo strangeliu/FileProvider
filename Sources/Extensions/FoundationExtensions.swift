@@ -347,7 +347,7 @@ public extension URLRequest {
     mutating func setValue(rangeWithOffset offset: Int64, length: Int) {
         if length > 0 {
             self.setValue("bytes=\(offset)-\(offset + Int64(length) - 1)", forHTTPHeaderField: "Range")
-        } else if offset > 0 && length < 0 {
+        } else if length < 0 {
             self.setValue("bytes=\(offset)-", forHTTPHeaderField: "Range")
         }
     }
